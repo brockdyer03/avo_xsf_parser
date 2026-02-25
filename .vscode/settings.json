@@ -1,0 +1,18 @@
+{
+    "[python]": {
+        "editor.rulers": [
+            {
+                "column": 72,
+                "color": "#B3C87ECC"
+            },
+            {
+                "column": 80,
+                "color": "#A95EFFCC"
+            },
+            {
+                "column": 100,
+                "color": "#CC0000"
+            }
+        ]
+    }
+}

@@ -1,0 +1,38 @@
+[project]
+name = "avo_xsf_parser"
+version = "0.1.0"
+description = "Plugin to support reading and writing XSF-style 3D datagrids to and from CJSON"
+authors = [
+    { name = "Brock Dyer", email = "brockdyer03@gmail.com" }
+]
+license = "BSD-3-Clause"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=2.2.6",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.2",
+]
+
+[project.scripts]
+avo-xsf-parser = "avo_xsf_parser:main"
+
+[build-system]
+requires = ["uv_build>=0.10.2,<0.11.0"]
+build-backend = "uv_build"
+
+[tool.avogadro]
+minimum-avogadro-version = "1.103"
+
+[[tool.avogadro.file-formats]]
+identifier = "xsf"
+format-name = "XCrySDen Structure file"
+file-extensions = [ "xsf" ]
+specification-url = "http://www.xcrysden.org/doc/XSF.html"
+support.read = true
+support.write = true
+output-format = "cjson"
+input-format = "cjson"

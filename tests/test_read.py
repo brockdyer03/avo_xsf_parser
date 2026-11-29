@@ -51,12 +51,12 @@ END_BLOCK_DATAGRID_3D
 
     geometry = Geometry.from_xsf(xsf_file)
     xsf_type, float_width = check_xsf_type(xsf_file)
-    assert(xsf_type == "std")
-    assert(float_width == 14)
+    assert xsf_type == "std"
+    assert float_width == 14
     chg_dens, num_grid, origin = read_xsf_chg_dens(
         xsf_file, geometry=geometry, float_width=float_width
     )
-    assert(num_grid == [3, 3, 3])
+    assert num_grid == [3, 3, 3]
     np.testing.assert_allclose(origin, np.zeros((3,)))
 
     ref_chg_dens = np.array(
@@ -64,18 +64,18 @@ END_BLOCK_DATAGRID_3D
             [
                 [0.0, 0.1, 0.2],
                 [0.1, 0.2, 0.3],
-                [0.2, 0.3, 0.4]
+                [0.2, 0.3, 0.4],
             ],
             [
                 [0.1, 0.2, 0.3],
                 [0.2, 0.3, 0.4],
-                [0.3, 0.4, 0.5]
+                [0.3, 0.4, 0.5],
             ],
             [
                 [0.2, 0.3, 0.4],
                 [0.3, 0.4, 0.5],
-                [0.4, 0.5, 0.6]
-            ]
+                [0.4, 0.5, 0.6],
+            ],
         ],
         dtype=np.float64,
     ).flatten()
@@ -101,15 +101,14 @@ H         2.000000011    3.066350502    2.603037793
 
     geometry = Geometry.from_xsf(xsf_file)
     xsf_type, float_width = check_xsf_type(xsf_file)
-    assert(xsf_type == "std")
-    assert(float_width == 14)
+    assert xsf_type == "std"
+    assert float_width is None
     chg_dens, num_grid, origin = read_xsf_chg_dens(
         xsf_file, geometry=geometry, float_width=float_width
     )
-    assert(chg_dens is None)
-    assert(num_grid is None)
-    assert(origin is None)
-
+    assert chg_dens is None
+    assert num_grid is None
+    assert origin is None
 
 
 def test_read_qe_xsf_chg_dens(tmp_path):
@@ -151,10 +150,10 @@ END_BLOCK_DATAGRID_3D
 
     geometry = Geometry.from_xsf(xsf_file)
     xsf_type, float_width = check_xsf_type(xsf_file)
-    assert(xsf_type == "qe")
-    assert(float_width == 14)
+    assert xsf_type == "qe"
+    assert float_width == 14
     chg_dens, num_grid, origin = read_qe_xsf_chg_dens(xsf_file, geometry=geometry)
-    assert(num_grid == [3, 3, 3])
+    assert num_grid == [3, 3, 3]
     np.testing.assert_allclose(origin, np.zeros((3,)))
 
     ref_chg_dens = np.array(
@@ -162,18 +161,18 @@ END_BLOCK_DATAGRID_3D
             [
                 [0.0, 0.1, 0.2],
                 [0.1, 0.2, 0.3],
-                [0.2, 0.3, 0.4]
+                [0.2, 0.3, 0.4],
             ],
             [
                 [0.1, 0.2, 0.3],
                 [0.2, 0.3, 0.4],
-                [0.3, 0.4, 0.5]
+                [0.3, 0.4, 0.5],
             ],
             [
                 [0.2, 0.3, 0.4],
                 [0.3, 0.4, 0.5],
-                [0.4, 0.5, 0.6]
-            ]
+                [0.4, 0.5, 0.6],
+            ],
         ],
         dtype=np.float64,
     ).flatten()

@@ -11,7 +11,9 @@ from quadrupole import Geometry
 
 
 def read_xsf_chg_dens(
-    xsf_file: PathLike, geometry: Geometry, float_width: int = 14,
+    xsf_file: PathLike,
+    geometry: Geometry,
+    float_width: int = 14,
 ) -> tuple[npt.NDArray, list[int]]:
     """Read in a charge density printed to a ``.xsf`` file.
 
@@ -42,11 +44,12 @@ def read_xsf_chg_dens(
     with open(xsf_file, "rb") as xsf:
         # Skip over atomic coordinate information
         while True:
-            line = next(xsf)
+            try:
+                line = next(xsf)
+            except StopIteration:
+                return None, None, None
             if line.strip().upper().startswith(b"BEGIN_DATAGRID_3D"):
                 break
-            elif line == "":
-                return None, None, None
 
         # Pull size of FFT Grid
         num_grid = [int(i) for i in next(xsf).strip().split()]
@@ -156,7 +159,7 @@ def read_qe_xsf_chg_dens(
             for j in b:
                 for i in a:
                     index += 1
-                    charge_density[i,j,k] = xsf.read(14 + (index % 6 == 0))
+                    charge_density[i, j, k] = xsf.read(14 + (index % 6 == 0))
                 index += 1
                 xsf.seek(14 + (index % 6 == 0), 1)
             xsf.seek((14 * n_grid_0) + ((n_grid_0 + (index % 6)) // 6), 1)
@@ -167,25 +170,16 @@ def read_qe_xsf_chg_dens(
     return charge_density.flatten(), num_grid, origin
 
 
-def check_xsf_type(
-    xsf_file: PathLike
-) -> tuple[
-    Literal["std", "qe"],
-    int | None,
-    Literal["fromFile", "electronDensity"]
-]:
-    cube_type = "fromFile"
+def check_xsf_type(xsf_file: PathLike) -> tuple[Literal["std", "qe"], int | None]:
     with open(xsf_file, "rb") as xsf:
         found_datagrid = False
         while not found_datagrid:
             try:
                 line = next(xsf)
             except StopIteration:
-                return "std", None, cube_type
+                return "std", None
             if line.strip().upper().startswith(b"BEGIN_DATAGRID_3D"):
                 found_datagrid = True
-            if line.strip().upper().startswith(b"3D_PWSCF"):
-                cube_type = "electronDensity"
 
         num_grid = [float(i) for i in next(xsf).strip().split()]
 
@@ -199,9 +193,9 @@ def check_xsf_type(
             float_width = num_len + 1 if num.startswith("-") else num_len + 2
 
         if len(line) != 6 and len(line) in num_grid:
-            return "std", float_width, cube_type
+            return "std", float_width
         elif len(line) == 6 and len(line) not in num_grid:
-            return "qe", float_width, cube_type
+            return "qe", float_width
         else:
             i = 0
             found_empty = False
@@ -211,11 +205,11 @@ def check_xsf_type(
                     found_empty = True
                 i += 1
             if found_empty:
-                return "std", float_width, cube_type
+                return "std", float_width
             else:
-                return "qe", float_width, cube_type
+                return "qe", float_width
     # Default to standard XSF format.
-    return "std", float_width, cube_type
+    return "std", float_width
 
 
 # Courtesy of https://github.com/matterhorn103/easyxtb/blob/main/src/easyxtb/format.py
@@ -239,27 +233,15 @@ def _flatten_arrays(data: dict) -> dict:
 
 def xsf_to_cjson(xsf: Path) -> str:
     cjson = {
-        "atoms": {
-            "coords": {
-                "3d": [],
-                "3dFractional": []
-            },
-            "elements": {
-                "number": []
-            }
-        },
+        "atoms": {"coords": {"3d": [], "3dFractional": []}, "elements": {"number": []}},
         "chemicalJson": 1,
         "name": "",
-        "properties": {
-            "fileName": "",
-            "totalCharge": 0,
-            "totalSpinMultiplicity": 1
-        },
+        "properties": {"fileName": "", "totalCharge": 0, "totalSpinMultiplicity": 1},
         "unitCell": {
             "cellVectors": [],
-            "hallNumber": 0,
-            "spaceGroup": "",
-        }
+            "hallNumber": 1,
+            "spaceGroup": "P 1",
+        },
     }
 
     geometry = Geometry.from_xsf(xsf)
@@ -274,23 +256,24 @@ def xsf_to_cjson(xsf: Path) -> str:
     cjson["atoms"]["coords"]["3d"] = coords.flatten().tolist()
     cjson["atoms"]["coords"]["3dFractional"] = fractional_coords.flatten().tolist()
 
-    xsf_type, float_width, cube_type = check_xsf_type(xsf)
+    xsf_type, float_width = check_xsf_type(xsf)
     if float_width is not None:
         match xsf_type:
             case "std":
-                chg_dens, num_grid, origin = read_xsf_chg_dens(xsf, geometry, float_width)
+                chg_dens, num_grid, origin = read_xsf_chg_dens(
+                    xsf, geometry, float_width
+                )
             case "qe":
                 chg_dens, num_grid, origin = read_qe_xsf_chg_dens(xsf, geometry)
 
         if not (chg_dens is None or num_grid is None or origin is None):
-            spacing = [float(geometry.lat_vec[i,i] / (num_grid[i])) for i in range(3)]
+            spacing = [float(geometry.lat_vec[i, i] / (num_grid[i])) for i in range(3)]
             cjson["cube"] = {
                 "dimensions": [],
                 "name": "",
                 "origin": [],
                 "scalars": [],
                 "spacing": [],
-                # "type": cube_type,  # There appears to be a bug with other cube types...
                 "type": "fromFile",
             }
             cjson["cube"]["dimensions"] = num_grid

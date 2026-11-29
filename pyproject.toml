@@ -42,3 +42,6 @@ output-mode = "string"
 [tool.pixi.workspace]
 channels = ["conda-forge"]
 platforms = ["win-64", "linux-64", "linux-aarch64", "osx-arm64"]
+
+[tool.pixi.pypi-dependencies]
+avo_xsf_parser = { path = ".", editable = true }

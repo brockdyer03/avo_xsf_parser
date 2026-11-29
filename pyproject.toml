@@ -38,3 +38,7 @@ support.write = false
 output-format = "cjson"
 input-mode = "file"
 output-mode = "string"
+
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["win-64", "linux-64", "linux-aarch64", "osx-arm64"]

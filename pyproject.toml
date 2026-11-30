@@ -1,5 +1,5 @@
 [project]
-name = "avo_xsf_parser"
+name = "avogadro-xsf-parser"
 version = "0.1.0"
 description = "Plugin to support reading XSF-style 3D datagrids to CJSON"
 authors = [
@@ -20,7 +20,7 @@ dev = [
 ]
 
 [project.scripts]
-avogadro-xsf-parser = "avo_xsf_parser:main"
+avogadro-xsf-parser = "avogadro_xsf_parser:main"
 
 [build-system]
 requires = ["uv_build>=0.13.0,<0.14.0"]
@@ -44,4 +44,4 @@ channels = ["conda-forge"]
 platforms = ["win-64", "linux-64", "linux-aarch64", "osx-arm64"]
 
 [tool.pixi.pypi-dependencies]
-avo_xsf_parser = { path = ".", editable = true }
+avogadro-xsf-parser = { path = ".", editable = true }

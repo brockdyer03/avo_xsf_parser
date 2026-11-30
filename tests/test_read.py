@@ -1,7 +1,11 @@
 import numpy as np
 from quadrupole import Geometry
 
-from avo_xsf_parser.xsf import check_xsf_type, read_qe_xsf_chg_dens, read_xsf_chg_dens
+from avogadro_xsf_parser.xsf import (
+    check_xsf_type,
+    read_qe_xsf_chg_dens,
+    read_xsf_chg_dens,
+)
 
 
 def test_read_xsf_chg_dens(tmp_path):
